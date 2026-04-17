@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Commands Reference</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #000;
+            min-height: 100vh;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .search-box {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background: #111;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: #666;
+        }
+
+        .search-box input::placeholder {
+            color: #555;
+        }
+
+        .stats {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .category {
+            background: #0a0a0a;
+            border: 1px solid #222;
+            border-radius: 4px;
+            padding: 20px;
+        }
+
+        .category h2 {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #222;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .commands {
+            display: grid;
+            gap: 8px;
+        }
+
+        .command {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: #151515;
+            border-radius: 3px;
+            transition: background 0.2s;
+        }
+
+        .command:hover {
+            background: #1a1a1a;
+        }
+
+        .command code {
+            flex: 1;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            color: #4CAF50;
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+
+        .command .desc {
+            color: #888;
+            font-size: 0.85rem;
+            flex: 1.2;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: #888;
+            padding: 6px 14px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            border-color: #666;
+            color: #fff;
+        }
+
+        .copy-btn.copied {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: #000;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #fff;
+            color: #000;
+            padding: 12px 20px;
+            border-radius: 4px;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @media (min-width: 900px) {
+            .categories {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .command {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .command code, .command .desc {
+                width: 100%;
+            }
+
+            .copy-btn {
+                align-self: flex-end;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Git Commands</h1>
+            <p>Complete reference guide</p>
+        </header>
+
+        <div class="stats" id="stats">Loading...</div>
+
+        <div class="search-box">
+            <input type="text" id="search" placeholder="Search commands..." onkeyup="filterCommands()">
+        </div>
+
+        <div class="categories">
+            <div class="category">
+                <h2>Getting Started</h2>
+                <div class="commands">
+                    <div class="command"><code>git --version</code><span class="desc">Check installed Git version</span><button class="copy-btn" onclick="copy(this, 'git --version')">Copy</button></div>
+                    <div class="command"><code>git help</code><span class="desc">Display help information</span><button class="copy-btn" onclick="copy(this, 'git help')">Copy</button></div>
+                    <div class="command"><code>git help command</code><span class="desc">Get help for specific command</span><button class="copy-btn" onclick="copy(this, 'git help command')">Copy</button></div>
+                    <div class="command"><code>git init</code><span class="desc">Initialize new Git repository</span><button class="copy-btn" onclick="copy(this, 'git init')">Copy</button></div>
+                    <div class="command"><code>git init --bare</code><span class="desc">Create bare repository</span><button class="copy-btn" onclick="copy(this, 'git init --bare')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Configuration</h2>
+                <div class="commands">
+                    <div class="command"><code>git config --list</code><span class="desc">Show all Git configurations</span><button class="copy-btn" onclick="copy(this, 'git config --list')">Copy</button></div>
+                    <div class="command"><code>git config --global user.name "Name"</code><span class="desc">Set global username</span><button class="copy-btn" onclick="copy(this, 'git config --global user.name &quot;Name&quot;')">Copy</button></div>
+                    <div class="command"><code>git config --global user.email "email"</code><span class="desc">Set global email</span><button class="copy-btn" onclick="copy(this, 'git config --global user.email &quot;email@example.com&quot;')">Copy</button></div>
+                    <div class="command"><code>git config --global core.editor "code"</code><span class="desc">Set default text editor</span><button class="copy-btn" onclick="copy(this, 'git config --global core.editor &quot;code&quot;')">Copy</button></div>
+                    <div class="command"><code>git config --global init.defaultBranch main</code><span class="desc">Set default branch name</span><button class="copy-btn" onclick="copy(this, 'git config --global init.defaultBranch main')">Copy</button></div>
+                    <div class="command"><code>git config --global credential.helper cache</code><span class="desc">Cache credentials temporarily</span><button class="copy-btn" onclick="copy(this, 'git config --global credential.helper cache')">Copy</button></div>
+                    <div class="command"><code>git config --local key value</code><span class="desc">Set repository-specific config</span><button class="copy-btn" onclick="copy(this, 'git config --local key value')">Copy</button></div>
+                    <div class="command"><code>git config --unset user.name</code><span class="desc">Remove a config setting</span><button class="copy-btn" onclick="copy(this, 'git config --unset user.name')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Basic Workflow</h2>
+                <div class="commands">
+                    <div class="command"><code>git status</code><span class="desc">Check working tree status</span><button class="copy-btn" onclick="copy(this, 'git status')">Copy</button></div>
+                    <div class="command"><code>git status -s</code><span class="desc">Short status format</span><button class="copy-btn" onclick="copy(this, 'git status -s')">Copy</button></div>
+                    <div class="command"><code>git add file.txt</code><span class="desc">Stage specific file</span><button class="copy-btn" onclick="copy(this, 'git add file.txt')">Copy</button></div>
+                    <div class="command"><code>git add .</code><span class="desc">Stage all changes (current dir)</span><button class="copy-btn" onclick="copy(this, 'git add .')">Copy</button></div>
+                    <div class="command"><code>git add -A</code><span class="desc">Stage all changes (entire repo)</span><button class="copy-btn" onclick="copy(this, 'git add -A')">Copy</button></div>
+                    <div class="command"><code>git add -p</code><span class="desc">Interactively stage hunks</span><button class="copy-btn" onclick="copy(this, 'git add -p')">Copy</button></div>
+                    <div class="command"><code>git rm file.txt</code><span class="desc">Delete file and stage removal</span><button class="copy-btn" onclick="copy(this, 'git rm file.txt')">Copy</button></div>
+                    <div class="command"><code>git rm --cached file.txt</code><span class="desc">Remove from staging only</span><button class="copy-btn" onclick="copy(this, 'git rm --cached file.txt')">Copy</button></div>
+                    <div class="command"><code>git mv old.txt new.txt</code><span class="desc">Rename/move file</span><button class="copy-btn" onclick="copy(this, 'git mv old.txt new.txt')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Committing</h2>
+                <div class="commands">
+                    <div class="command"><code>git commit -m "message"</code><span class="desc">Commit with message</span><button class="copy-btn" onclick="copy(this, 'git commit -m &quot;message&quot;')">Copy</button></div>
+                    <div class="command"><code>git commit -am "message"</code><span class="desc">Stage modified and commit</span><button class="copy-btn" onclick="copy(this, 'git commit -am &quot;message&quot;')">Copy</button></div>
+                    <div class="command"><code>git commit --amend</code><span class="desc">Amend previous commit</span><button class="copy-btn" onclick="copy(this, 'git commit --amend')">Copy</button></div>
+                    <div class="command"><code>git commit --amend -m "new msg"</code><span class="desc">Amend commit message</span><button class="copy-btn" onclick="copy(this, 'git commit --amend -m &quot;new message&quot;')">Copy</button></div>
+                    <div class="command"><code>git commit --amend --no-edit</code><span class="desc">Amend without changing message</span><button class="copy-btn" onclick="copy(this, 'git commit --amend --no-edit')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Branching</h2>
+                <div class="commands">
+                    <div class="command"><code>git branch</code><span class="desc">List local branches</span><button class="copy-btn" onclick="copy(this, 'git branch')">Copy</button></div>
+                    <div class="command"><code>git branch -a</code><span class="desc">List all branches</span><button class="copy-btn" onclick="copy(this, 'git branch -a')">Copy</button></div>
+                    <div class="command"><code>git branch -v</code><span class="desc">List branches with last commit</span><button class="copy-btn" onclick="copy(this, 'git branch -v')">Copy</button></div>
+                    <div class="command"><code>git branch --merged</code><span class="desc">List branches merged to current</span><button class="copy-btn" onclick="copy(this, 'git branch --merged')">Copy</button></div>
+                    <div class="command"><code>git branch --no-merged</code><span class="desc">List branches not yet merged</span><button class="copy-btn" onclick="copy(this, 'git branch --no-merged')">Copy</button></div>
+                    <div class="command"><code>git branch branch-name</code><span class="desc">Create new branch</span><button class="copy-btn" onclick="copy(this, 'git branch branch-name')">Copy</button></div>
+                    <div class="command"><code>git branch -m old new</code><span class="desc">Rename branch</span><button class="copy-btn" onclick="copy(this, 'git branch -m old-name new-name')">Copy</button></div>
+                    <div class="command"><code>git branch -d branch-name</code><span class="desc">Delete merged branch</span><button class="copy-btn" onclick="copy(this, 'git branch -d branch-name')">Copy</button></div>
+                    <div class="command"><code>git branch -D branch-name</code><span class="desc">Force delete branch</span><button class="copy-btn" onclick="copy(this, 'git branch -D branch-name')">Copy</button></div>
+                    <div class="command"><code>git checkout branch-name</code><span class="desc">Switch to branch</span><button class="copy-btn" onclick="copy(this, 'git checkout branch-name')">Copy</button></div>
+                    <div class="command"><code>git checkout -b branch</code><span class="desc">Create and switch to branch</span><button class="copy-btn" onclick="copy(this, 'git checkout -b branch-name')">Copy</button></div>
+                    <div class="command"><code>git checkout -</code><span class="desc">Switch to previous branch</span><button class="copy-btn" onclick="copy(this, 'git checkout -')">Copy</button></div>
+                    <div class="command"><code>git switch branch-name</code><span class="desc">Switch branch (new syntax)</span><button class="copy-btn" onclick="copy(this, 'git switch branch-name')">Copy</button></div>
+                    <div class="command"><code>git switch -c branch</code><span class="desc">Create and switch (new syntax)</span><button class="copy-btn" onclick="copy(this, 'git switch -c branch-name')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Merging</h2>
+                <div class="commands">
+                    <div class="command"><code>git merge branch-name</code><span class="desc">Merge branch into current</span><button class="copy-btn" onclick="copy(this, 'git merge branch-name')">Copy</button></div>
+                    <div class="command"><code>git merge --no-ff branch</code><span class="desc">Merge with explicit commit</span><button class="copy-btn" onclick="copy(this, 'git merge --no-ff branch-name')">Copy</button></div>
+                    <div class="command"><code>git merge --abort</code><span class="desc">Abort merge in progress</span><button class="copy-btn" onclick="copy(this, 'git merge --abort')">Copy</button></div>
+                    <div class="command"><code>git merge --squash branch</code><span class="desc">Squash merge branch</span><button class="copy-btn" onclick="copy(this, 'git merge --squash branch-name')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Remote Repositories</h2>
+                <div class="commands">
+                    <div class="command"><code>git remote</code><span class="desc">List remote repositories</span><button class="copy-btn" onclick="copy(this, 'git remote')">Copy</button></div>
+                    <div class="command"><code>git remote -v</code><span class="desc">List remotes with URLs</span><button class="copy-btn" onclick="copy(this, 'git remote -v')">Copy</button></div>
+                    <div class="command"><code>git remote show origin</code><span class="desc">Show remote details</span><button class="copy-btn" onclick="copy(this, 'git remote show origin')">Copy</button></div>
+                    <div class="command"><code>git remote add origin url</code><span class="desc">Add remote repository</span><button class="copy-btn" onclick="copy(this, 'git remote add origin url')">Copy</button></div>
+                    <div class="command"><code>git remote rename old new</code><span class="desc">Rename remote</span><button class="copy-btn" onclick="copy(this, 'git remote rename old new')">Copy</button></div>
+                    <div class="command"><code>git remote remove origin</code><span class="desc">Remove remote</span><button class="copy-btn" onclick="copy(this, 'git remote remove origin')">Copy</button></div>
+                    <div class="command"><code>git remote set-url origin url</code><span class="desc">Change remote URL</span><button class="copy-btn" onclick="copy(this, 'git remote set-url origin url')">Copy</button></div>
+                    <div class="command"><code>git clone url</code><span class="desc">Clone repository</span><button class="copy-btn" onclick="copy(this, 'git clone url')">Copy</button></div>
+                    <div class="command"><code>git clone -b branch url</code><span class="desc">Clone specific branch</span><button class="copy-btn" onclick="copy(this, 'git clone -b branch-name url')">Copy</button></div>
+                    <div class="command"><code>git clone --depth 1 url</code><span class="desc">Shallow clone</span><button class="copy-btn" onclick="copy(this, 'git clone --depth 1 url')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Fetch & Pull</h2>
+                <div class="commands">
+                    <div class="command"><code>git fetch</code><span class="desc">Fetch from remote</span><button class="copy-btn" onclick="copy(this, 'git fetch')">Copy</button></div>
+                    <div class="command"><code>git fetch origin</code><span class="desc">Fetch from specific remote</span><button class="copy-btn" onclick="copy(this, 'git fetch origin')">Copy</button></div>
+                    <div class="command"><code>git fetch --all</code><span class="desc">Fetch from all remotes</span><button class="copy-btn" onclick="copy(this, 'git fetch --all')">Copy</button></div>
+                    <div class="command"><code>git fetch --prune</code><span class="desc">Fetch and remove deleted branches</span><button class="copy-btn" onclick="copy(this, 'git fetch --prune')">Copy</button></div>
+                    <div class="command"><code>git pull</code><span class="desc">Fetch and merge</span><button class="copy-btn" onclick="copy(this, 'git pull')">Copy</button></div>
+                    <div class="command"><code>git pull origin main</code><span class="desc">Pull specific branch</span><button class="copy-btn" onclick="copy(this, 'git pull origin main')">Copy</button></div>
+                    <div class="command"><code>git pull --rebase</code><span class="desc">Pull with rebase</span><button class="copy-btn" onclick="copy(this, 'git pull --rebase')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Push</h2>
+                <div class="commands">
+                    <div class="command"><code>git push origin branch</code><span class="desc">Push to remote</span><button class="copy-btn" onclick="copy(this, 'git push origin branch-name')">Copy</button></div>
+                    <div class="command"><code>git push -u origin main</code><span class="desc">Push and set upstream</span><button class="copy-btn" onclick="copy(this, 'git push -u origin main')">Copy</button></div>
+                    <div class="command"><code>git push --all origin</code><span class="desc">Push all branches</span><button class="copy-btn" onclick="copy(this, 'git push --all origin')">Copy</button></div>
+                    <div class="command"><code>git push --tags</code><span class="desc">Push all tags</span><button class="copy-btn" onclick="copy(this, 'git push --tags')">Copy</button></div>
+                    <div class="command"><code>git push origin --delete branch</code><span class="desc">Delete remote branch</span><button class="copy-btn" onclick="copy(this, 'git push origin --delete branch-name')">Copy</button></div>
+                    <div class="command"><code>git push --force-with-lease</code><span class="desc">Force push safely</span><button class="copy-btn" onclick="copy(this, 'git push --force-with-lease')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>History & Log</h2>
+                <div class="commands">
+                    <div class="command"><code>git log</code><span class="desc">View commit history</span><button class="copy-btn" onclick="copy(this, 'git log')">Copy</button></div>
+                    <div class="command"><code>git log --oneline</code><span class="desc">Compact single-line history</span><button class="copy-btn" onclick="copy(this, 'git log --oneline')">Copy</button></div>
+                    <div class="command"><code>git log --oneline --graph</code><span class="desc">ASCII graph visualization</span><button class="copy-btn" onclick="copy(this, 'git log --oneline --graph')">Copy</button></div>
+                    <div class="command"><code>git log --decorate</code><span class="desc">Show branch/tag pointers</span><button class="copy-btn" onclick="copy(this, 'git log --decorate')">Copy</button></div>
+                    <div class="command"><code>git log --all --graph</code><span class="desc">Graph of all branches</span><button class="copy-btn" onclick="copy(this, 'git log --all --graph')">Copy</button></div>
+                    <div class="command"><code>git log -n 5</code><span class="desc">Show last N commits</span><button class="copy-btn" onclick="copy(this, 'git log -n 5')">Copy</button></div>
+                    <div class="command"><code>git log --since="1 week ago"</code><span class="desc">Commits since date</span><button class="copy-btn" onclick="copy(this, 'git log --since=&quot;1 week ago&quot;')">Copy</button></div>
+                    <div class="command"><code>git log --author="Name"</code><span class="desc">Filter by author</span><button class="copy-btn" onclick="copy(this, 'git log --author=&quot;Name&quot;')">Copy</button></div>
+                    <div class="command"><code>git log --grep="fix"</code><span class="desc">Search commit messages</span><button class="copy-btn" onclick="copy(this, 'git log --grep=&quot;fix&quot;')">Copy</button></div>
+                    <div class="command"><code>git log -- file.txt</code><span class="desc">History of specific file</span><button class="copy-btn" onclick="copy(this, 'git log -- file.txt')">Copy</button></div>
+                    <div class="command"><code>git log -p</code><span class="desc">Show patches in log</span><button class="copy-btn" onclick="copy(this, 'git log -p')">Copy</button></div>
+                    <div class="command"><code>git log --stat</code><span class="desc">Show stats for each commit</span><button class="copy-btn" onclick="copy(this, 'git log --stat')">Copy</button></div>
+                    <div class="command"><code>git show commit-id</code><span class="desc">Show commit details</span><button class="copy-btn" onclick="copy(this, 'git show commit-id')">Copy</button></div>
+                    <div class="command"><code>git shortlog</code><span class="desc">Summarize commits by author</span><button class="copy-btn" onclick="copy(this, 'git shortlog')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Diff</h2>
+                <div class="commands">
+                    <div class="command"><code>git diff</code><span class="desc">Show unstaged changes</span><button class="copy-btn" onclick="copy(this, 'git diff')">Copy</button></div>
+                    <div class="command"><code>git diff --staged</code><span class="desc">Show staged changes</span><button class="copy-btn" onclick="copy(this, 'git diff --staged')">Copy</button></div>
+                    <div class="command"><code>git diff HEAD</code><span class="desc">All changes since last commit</span><button class="copy-btn" onclick="copy(this, 'git diff HEAD')">Copy</button></div>
+                    <div class="command"><code>git diff branch1 branch2</code><span class="desc">Compare two branches</span><button class="copy-btn" onclick="copy(this, 'git diff branch1 branch2')">Copy</button></div>
+                    <div class="command"><code>git diff commit1 commit2</code><span class="desc">Compare two commits</span><button class="copy-btn" onclick="copy(this, 'git diff commit1 commit2')">Copy</button></div>
+                    <div class="command"><code>git diff --stat</code><span class="desc">Show diff statistics</span><button class="copy-btn" onclick="copy(this, 'git diff --stat')">Copy</button></div>
+                    <div class="command"><code>git diff --name-only</code><span class="desc">Show only changed filenames</span><button class="copy-btn" onclick="copy(this, 'git diff --name-only')">Copy</button></div>
+                    <div class="command"><code>git difftool</code><span class="desc">Open diff in external tool</span><button class="copy-btn" onclick="copy(this, 'git difftool')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Undoing Changes</h2>
+                <div class="commands">
+                    <div class="command"><code>git restore file.txt</code><span class="desc">Discard file changes (working)</span><button class="copy-btn" onclick="copy(this, 'git restore file.txt')">Copy</button></div>
+                    <div class="command"><code>git restore .</code><span class="desc">Discard all changes</span><button class="copy-btn" onclick="copy(this, 'git restore .')">Copy</button></div>
+                    <div class="command"><code>git restore --staged file</code><span class="desc">Unstage file</span><button class="copy-btn" onclick="copy(this, 'git restore --staged file.txt')">Copy</button></div>
+                    <div class="command"><code>git restore --source=HEAD~1 file</code><span class="desc">Restore file from specific commit</span><button class="copy-btn" onclick="copy(this, 'git restore --source=HEAD~1 file.txt')">Copy</button></div>
+                    <div class="command"><code>git reset HEAD file.txt</code><span class="desc">Unstage file (older syntax)</span><button class="copy-btn" onclick="copy(this, 'git reset HEAD file.txt')">Copy</button></div>
+                    <div class="command"><code>git reset --soft HEAD~1</code><span class="desc">Undo last commit, keep staged</span><button class="copy-btn" onclick="copy(this, 'git reset --soft HEAD~1')">Copy</button></div>
+                    <div class="command"><code>git reset --mixed HEAD~1</code><span class="desc">Undo last commit, keep changes</span><button class="copy-btn" onclick="copy(this, 'git reset --mixed HEAD~1')">Copy</button></div>
+                    <div class="command"><code>git reset --hard HEAD~1</code><span class="desc">Undo last commit, discard all</span><button class="copy-btn" onclick="copy(this, 'git reset --hard HEAD~1')">Copy</button></div>
+                    <div class="command"><code>git revert commit-id</code><span class="desc">Create new commit undoing changes</span><button class="copy-btn" onclick="copy(this, 'git revert commit-id')">Copy</button></div>
+                    <div class="command"><code>git revert --no-commit HEAD</code><span class="desc">Revert without auto-commit</span><button class="copy-btn" onclick="copy(this, 'git revert --no-commit HEAD')">Copy</button></div>
+                    <div class="command"><code>git clean -n</code><span class="desc">Preview files to be removed</span><button class="copy-btn" onclick="copy(this, 'git clean -n')">Copy</button></div>
+                    <div class="command"><code>git clean -f</code><span class="desc">Remove untracked files</span><button class="copy-btn" onclick="copy(this, 'git clean -f')">Copy</button></div>
+                    <div class="command"><code>git clean -fd</code><span class="desc">Remove untracked files and dirs</span><button class="copy-btn" onclick="copy(this, 'git clean -fd')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Stashing</h2>
+                <div class="commands">
+                    <div class="command"><code>git stash</code><span class="desc">Stash current changes</span><button class="copy-btn" onclick="copy(this, 'git stash')">Copy</button></div>
+                    <div class="command"><code>git stash push -m "msg"</code><span class="desc">Stash with message</span><button class="copy-btn" onclick="copy(this, 'git stash push -m &quot;message&quot;')">Copy</button></div>
+                    <div class="command"><code>git stash -u</code><span class="desc">Stash including untracked files</span><button class="copy-btn" onclick="copy(this, 'git stash -u')">Copy</button></div>
+                    <div class="command"><code>git stash -a</code><span class="desc">Stash all including ignored</span><button class="copy-btn" onclick="copy(this, 'git stash -a')">Copy</button></div>
+                    <div class="command"><code>git stash list</code><span class="desc">List all stashes</span><button class="copy-btn" onclick="copy(this, 'git stash list')">Copy</button></div>
+                    <div class="command"><code>git stash show</code><span class="desc">Show stash diff</span><button class="copy-btn" onclick="copy(this, 'git stash show')">Copy</button></div>
+                    <div class="command"><code>git stash pop</code><span class="desc">Apply and remove stash</span><button class="copy-btn" onclick="copy(this, 'git stash pop')">Copy</button></div>
+                    <div class="command"><code>git stash apply</code><span class="desc">Apply stash, keep in list</span><button class="copy-btn" onclick="copy(this, 'git stash apply')">Copy</button></div>
+                    <div class="command"><code>git stash apply stash@{2}</code><span class="desc">Apply specific stash</span><button class="copy-btn" onclick="copy(this, 'git stash apply stash@{2}')">Copy</button></div>
+                    <div class="command"><code>git stash drop</code><span class="desc">Remove last stash</span><button class="copy-btn" onclick="copy(this, 'git stash drop')">Copy</button></div>
+                    <div class="command"><code>git stash clear</code><span class="desc">Remove all stashes</span><button class="copy-btn" onclick="copy(this, 'git stash clear')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Rebasing</h2>
+                <div class="commands">
+                    <div class="command"><code>git rebase branch</code><span class="desc">Rebase current onto branch</span><button class="copy-btn" onclick="copy(this, 'git rebase branch-name')">Copy</button></div>
+                    <div class="command"><code>git rebase -i HEAD~3</code><span class="desc">Interactive rebase last 3 commits</span><button class="copy-btn" onclick="copy(this, 'git rebase -i HEAD~3')">Copy</button></div>
+                    <div class="command"><code>git rebase --continue</code><span class="desc">Continue after fixing conflicts</span><button class="copy-btn" onclick="copy(this, 'git rebase --continue')">Copy</button></div>
+                    <div class="command"><code>git rebase --skip</code><span class="desc">Skip current commit</span><button class="copy-btn" onclick="copy(this, 'git rebase --skip')">Copy</button></div>
+                    <div class="command"><code>git rebase --abort</code><span class="desc">Abort rebase</span><button class="copy-btn" onclick="copy(this, 'git rebase --abort')">Copy</button></div>
+                    <div class="command"><code>git rebase --onto newbase old</code><span class="desc">Rebase onto different base</span><button class="copy-btn" onclick="copy(this, 'git rebase --onto newbase old')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Tagging</h2>
+                <div class="commands">
+                    <div class="command"><code>git tag</code><span class="desc">List all tags</span><button class="copy-btn" onclick="copy(this, 'git tag')">Copy</button></div>
+                    <div class="command"><code>git tag -l "v1.*"</code><span class="desc">List tags matching pattern</span><button class="copy-btn" onclick="copy(this, 'git tag -l &quot;v1.*&quot;')">Copy</button></div>
+                    <div class="command"><code>git tag v1.0.0</code><span class="desc">Create lightweight tag</span><button class="copy-btn" onclick="copy(this, 'git tag v1.0.0')">Copy</button></div>
+                    <div class="command"><code>git tag -a v1.0.0 -m "msg"</code><span class="desc">Create annotated tag</span><button class="copy-btn" onclick="copy(this, 'git tag -a v1.0.0 -m &quot;message&quot;')">Copy</button></div>
+                    <div class="command"><code>git tag -d v1.0.0</code><span class="desc">Delete tag</span><button class="copy-btn" onclick="copy(this, 'git tag -d v1.0.0')">Copy</button></div>
+                    <div class="command"><code>git push origin v1.0.0</code><span class="desc">Push specific tag</span><button class="copy-btn" onclick="copy(this, 'git push origin v1.0.0')">Copy</button></div>
+                    <div class="command"><code>git push --tags</code><span class="desc">Push all tags</span><button class="copy-btn" onclick="copy(this, 'git push --tags')">Copy</button></div>
+                    <div class="command"><code>git push --delete origin v1.0</code><span class="desc">Delete remote tag</span><button class="copy-btn" onclick="copy(this, 'git push --delete origin v1.0.0')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Cherry-picking</h2>
+                <div class="commands">
+                    <div class="command"><code>git cherry-pick commit</code><span class="desc">Apply commit to current branch</span><button class="copy-btn" onclick="copy(this, 'git cherry-pick commit-id')">Copy</button></div>
+                    <div class="command"><code>git cherry-pick commit1 commit2</code><span class="desc">Cherry-pick multiple commits</span><button class="copy-btn" onclick="copy(this, 'git cherry-pick commit1 commit2')">Copy</button></div>
+                    <div class="command"><code>git cherry-pick A..B</code><span class="desc">Cherry-pick range of commits</span><button class="copy-btn" onclick="copy(this, 'git cherry-pick A..B')">Copy</button></div>
+                    <div class="command"><code>git cherry-pick --continue</code><span class="desc">Continue cherry-pick</span><button class="copy-btn" onclick="copy(this, 'git cherry-pick --continue')">Copy</button></div>
+                    <div class="command"><code>git cherry-pick --abort</code><span class="desc">Abort cherry-pick</span><button class="copy-btn" onclick="copy(this, 'git cherry-pick --abort')">Copy</button></div>
+                    <div class="command"><code>git cherry-pick -n commit</code><span class="desc">Cherry-pick without committing</span><button class="copy-btn" onclick="copy(this, 'git cherry-pick -n commit-id')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Submodules</h2>
+                <div class="commands">
+                    <div class="command"><code>git submodule add url path</code><span class="desc">Add submodule</span><button class="copy-btn" onclick="copy(this, 'git submodule add url path')">Copy</button></div>
+                    <div class="command"><code>git submodule update --init</code><span class="desc">Initialize and update submodules</span><button class="copy-btn" onclick="copy(this, 'git submodule update --init')">Copy</button></div>
+                    <div class="command"><code>git submodule update --recursive</code><span class="desc">Update all nested submodules</span><button class="copy-btn" onclick="copy(this, 'git submodule update --recursive')">Copy</button></div>
+                    <div class="command"><code>git submodule foreach command</code><span class="desc">Run command in each submodule</span><button class="copy-btn" onclick="copy(this, 'git submodule foreach command')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Worktrees</h2>
+                <div class="commands">
+                    <div class="command"><code>git worktree list</code><span class="desc">List all worktrees</span><button class="copy-btn" onclick="copy(this, 'git worktree list')">Copy</button></div>
+                    <div class="command"><code>git worktree add ../path branch</code><span class="desc">Create new worktree</span><button class="copy-btn" onclick="copy(this, 'git worktree add ../path branch')">Copy</button></div>
+                    <div class="command"><code>git worktree add -b new ../path</code><span class="desc">Create worktree with new branch</span><button class="copy-btn" onclick="copy(this, 'git worktree add -b new-branch ../path')">Copy</button></div>
+                    <div class="command"><code>git worktree remove path</code><span class="desc">Remove worktree</span><button class="copy-btn" onclick="copy(this, 'git worktree remove path')">Copy</button></div>
+                    <div class="command"><code>git worktree prune</code><span class="desc">Remove stale worktree entries</span><button class="copy-btn" onclick="copy(this, 'git worktree prune')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Bisecting</h2>
+                <div class="commands">
+                    <div class="command"><code>git bisect start</code><span class="desc">Start bisect session</span><button class="copy-btn" onclick="copy(this, 'git bisect start')">Copy</button></div>
+                    <div class="command"><code>git bisect bad</code><span class="desc">Mark current as bad</span><button class="copy-btn" onclick="copy(this, 'git bisect bad')">Copy</button></div>
+                    <div class="command"><code>git bisect good commit</code><span class="desc">Mark commit as good</span><button class="copy-btn" onclick="copy(this, 'git bisect good commit-id')">Copy</button></div>
+                    <div class="command"><code>git bisect reset</code><span class="desc">End bisect session</span><button class="copy-btn" onclick="copy(this, 'git bisect reset')">Copy</button></div>
+                    <div class="command"><code>git bisect run script</code><span class="desc">Automated bisect with script</span><button class="copy-btn" onclick="copy(this, 'git bisect run script')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Patches</h2>
+                <div class="commands">
+                    <div class="command"><code>git format-patch HEAD~3</code><span class="desc">Create patches from commits</span><button class="copy-btn" onclick="copy(this, 'git format-patch HEAD~3')">Copy</button></div>
+                    <div class="command"><code>git format-patch --stdout branch</code><span class="desc">Output patch to stdout</span><button class="copy-btn" onclick="copy(this, 'git format-patch --stdout branch')">Copy</button></div>
+                    <div class="command"><code>git apply patch-file</code><span class="desc">Apply patch file</span><button class="copy-btn" onclick="copy(this, 'git apply patch-file')">Copy</button></div>
+                    <div class="command"><code>git apply --check patch</code><span class="desc">Test patch without applying</span><button class="copy-btn" onclick="copy(this, 'git apply --check patch-file')">Copy</button></div>
+                    <div class="command"><code>git am patch-file</code><span class="desc">Apply patch as commit</span><button class="copy-btn" onclick="copy(this, 'git am patch-file')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Recovery</h2>
+                <div class="commands">
+                    <div class="command"><code>git reflog</code><span class="desc">Show reference log</span><button class="copy-btn" onclick="copy(this, 'git reflog')">Copy</button></div>
+                    <div class="command"><code>git reflog show HEAD</code><span class="desc">Show HEAD reflog</span><button class="copy-btn" onclick="copy(this, 'git reflog show HEAD')">Copy</button></div>
+                    <div class="command"><code>git reset --hard HEAD@{2}</code><span class="desc">Restore to reflog position</span><button class="copy-btn" onclick="copy(this, 'git reset --hard HEAD@{2}')">Copy</button></div>
+                    <div class="command"><code>git fsck --lost-found</code><span class="desc">Find dangling objects</span><button class="copy-btn" onclick="copy(this, 'git fsck --lost-found')">Copy</button></div>
+                    <div class="command"><code>git gc</code><span class="desc">Garbage collection cleanup</span><button class="copy-btn" onclick="copy(this, 'git gc')">Copy</button></div>
+                    <div class="command"><code>git gc --aggressive</code><span class="desc">Aggressive cleanup</span><button class="copy-btn" onclick="copy(this, 'git gc --aggressive')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Aliases</h2>
+                <div class="commands">
+                    <div class="command"><code>git config --global alias.st status</code><span class="desc">Alias: git st = git status</span><button class="copy-btn" onclick="copy(this, 'git config --global alias.st status')">Copy</button></div>
+                    <div class="command"><code>git config --global alias.co checkout</code><span class="desc">Alias: git co = git checkout</span><button class="copy-btn" onclick="copy(this, 'git config --global alias.co checkout')">Copy</button></div>
+                    <div class="command"><code>git config --global alias.br branch</code><span class="desc">Alias: git br = git branch</span><button class="copy-btn" onclick="copy(this, 'git config --global alias.br branch')">Copy</button></div>
+                    <div class="command"><code>git config --global alias.ci commit</code><span class="desc">Alias: git ci = git commit</span><button class="copy-btn" onclick="copy(this, 'git config --global alias.ci commit')">Copy</button></div>
+                    <div class="command"><code>git config --global alias.lg "log --graph --oneline"</code><span class="desc">Pretty log with graph</span><button class="copy-btn" onclick="copy(this, 'git config --global alias.lg &quot;log --oneline --graph --decorate&quot;')">Copy</button></div>
+                    <div class="command"><code>git config --global alias.unstage "restore --staged"</code><span class="desc">Alias for unstage</span><button class="copy-btn" onclick="copy(this, 'git config --global alias.unstage &quot;restore --staged&quot;')">Copy</button></div>
+                    <div class="command"><code>git config --global alias.last "log -1 HEAD"</code><span class="desc">Show last commit</span><button class="copy-btn" onclick="copy(this, 'git config --global alias.last &quot;log -1 HEAD&quot;')">Copy</button></div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h2>Git LFS</h2>
+                <div class="commands">
+                    <div class="command"><code>git lfs install</code><span class="desc">Initialize Git LFS</span><button class="copy-btn" onclick="copy(this, 'git lfs install')">Copy</button></div>
+                    <div class="command"><code>git lfs track "*.psd"</code><span class="desc">Track file type with LFS</span><button class="copy-btn" onclick="copy(this, 'git lfs track &quot;*.psd&quot;')">Copy</button></div>
+                    <div class="command"><code>git lfs ls-files</code><span class="desc">List LFS tracked files</span><button class="copy-btn" onclick="copy(this, 'git lfs ls-files')">Copy</button></div>
+                    <div class="command"><code>git lfs status</code><span class="desc">Show LFS status</span><button class="copy-btn" onclick="copy(this, 'git lfs status')">Copy</button></div>
+                    <div class="command"><code>git lfs fetch</code><span class="desc">Download LFS files</span><button class="copy-btn" onclick="copy(this, 'git lfs fetch')">Copy</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copied!</div>
+
+    <script>
+        function copy(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = 'Copied';
+                btn.classList.add('copied');
+                showToast();
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function filterCommands() {
+            const search = document.getElementById('search').value.toLowerCase();
+            const commands = document.querySelectorAll('.command');
+            const categories = document.querySelectorAll('.category');
+            let visibleCount = 0;
+
+            commands.forEach(cmd => {
+                const text = cmd.textContent.toLowerCase();
+                const isVisible = text.includes(search);
+                cmd.style.display = isVisible ? 'flex' : 'none';
+                if (isVisible) visibleCount++;
+            });
+
+            categories.forEach(cat => {
+                const visibleCmds = cat.querySelectorAll('.command[style*="flex"]').length;
+                cat.style.display = visibleCmds > 0 ? 'block' : 'none';
+            });
+
+            document.getElementById('stats').textContent =
+                search ? `Found ${visibleCount} commands` : '150+ Git Commands';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const count = document.querySelectorAll('.command').length;
+            document.getElementById('stats').textContent = `${count}+ Git Commands`;
+        });
+    </script>
+</body>
+</html>
